@@ -1,3 +1,156 @@
-@import "./theme.css";
-@import "./base.css";
-@import "./dashboard.css";
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", sans-serif;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #050816;
+}
+
+body {
+  overflow: hidden;
+  color: #f4f7fb;
+}
+
+button,
+code {
+  font: inherit;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.gateway-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 32px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top, rgba(197, 91, 91, 0.14), transparent 36%),
+    linear-gradient(180deg, #091120 0%, #050816 100%);
+}
+
+.gateway-fallback__panel {
+  width: min(560px, 100%);
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: rgba(10, 15, 30, 0.9);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.gateway-fallback__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 124, 124, 0.12);
+  color: #ff9b9b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.gateway-fallback__title {
+  margin: 20px 0 12px;
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+.gateway-fallback__detail {
+  margin: 0 0 24px;
+  color: rgba(244, 247, 251, 0.74);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.gateway-fallback__meta,
+.gateway-fallback__command {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.gateway-fallback__meta-label {
+  color: rgba(244, 247, 251, 0.52);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gateway-fallback__command code {
+  display: block;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffd5d5;
+  font-family: "Consolas", "Courier New", monospace;
+  white-space: nowrap;
+}
+
+.gateway-fallback__button {
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gateway-fallback__actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.gateway-fallback__button--primary {
+  background: linear-gradient(135deg, #ff7b6b 0%, #e85b5b 100%);
+}
+
+.gateway-fallback__button--ghost {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.gateway-fallback__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.gateway-fallback__logs {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.gateway-fallback__logs-title {
+  margin-bottom: 10px;
+  color: rgba(244, 247, 251, 0.58);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gateway-fallback__logs-body {
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  color: #d9dfef;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

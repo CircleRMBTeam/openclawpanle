@@ -4,5 +4,5 @@ import { mountApp } from "./app/mount-app";
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (app) {
-  mountApp(app);
+  void mountApp(app);
 }
