@@ -42,7 +42,8 @@ pub fn run() {
             set_fallback_url,
             node_environment::check_node_environment,
             openclaw_status::check_openclaw_status,
-            openclaw_installer::start_openclaw_setup
+            openclaw_installer::start_openclaw_setup,
+            openclaw_installer::start_openclaw_gateway
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

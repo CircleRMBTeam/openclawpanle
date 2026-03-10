@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tauri Dashboard Dev"
+  short_description: "Project-local skill for working on this Vite + Tauri dashboard."
+  default_prompt: "Use this skill when editing the daijupanle Tauri dashboard project."

@@ -1,5 +1,6 @@
 import {
   listenOpenClawInstallLogs,
+  startOpenClawGateway,
   startOpenClawSetup,
 } from "../features/openclaw-installer";
 import { invoke } from "@tauri-apps/api/core";
@@ -56,14 +57,16 @@ function renderStatus(container: HTMLDivElement, status: OpenClawStatus) {
     command.textContent = "iwr -useb https://openclaw.ai/install.ps1 | iex";
     primaryButton.textContent = "安装 OpenClaw";
     primaryButton.dataset.label = "安装 OpenClaw";
+    primaryButton.dataset.mode = "install";
     return;
   }
 
   title.textContent = "OpenClaw 已安装，但 Gateway 未启动";
-  detail.textContent = status.note ?? "点击启动按钮后会自动尝试修复并拉起 Gateway。";
+  detail.textContent = status.note ?? "点击启动按钮后会直接尝试后台拉起 Gateway。";
   command.textContent = "openclaw gateway start";
   primaryButton.textContent = "启动 Gateway";
   primaryButton.dataset.label = "启动 Gateway";
+  primaryButton.dataset.mode = "start";
 }
 
 function renderError(container: HTMLDivElement, error: string) {
@@ -93,13 +96,18 @@ async function bindInstallEvents(container: HTMLDivElement) {
   }
 
   primaryButton.onclick = async () => {
-    logs.textContent = "正在启动安装任务...\n";
+    const mode = primaryButton.dataset.mode ?? "install";
+    logs.textContent = mode === "start" ? "正在启动 Gateway...\n" : "正在启动安装任务...\n";
     setInstalling(container, true);
 
     try {
-      await startOpenClawSetup();
+      if (mode === "start") {
+        await startOpenClawGateway();
+      } else {
+        await startOpenClawSetup();
+      }
     } catch (error) {
-      appendLog(container, `启动安装失败：${String(error)}`);
+      appendLog(container, `启动失败：${String(error)}`);
       setInstalling(container, false);
     }
   };
@@ -114,7 +122,7 @@ async function bindInstallEvents(container: HTMLDivElement) {
     setInstalling(container, false);
 
     if (event.success) {
-      setStatus(container, "OpenClaw 安装完成，正在等待 Gateway 启动...");
+      setStatus(container, "命令已完成，正在等待 Gateway 启动...");
       await waitForGateway(container);
       return;
     }

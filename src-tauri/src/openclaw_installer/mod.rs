@@ -28,49 +28,25 @@ pub fn start_openclaw_setup(
     app: AppHandle,
     state: State<'_, OpenClawInstallerState>,
 ) -> Result<(), String> {
-    let mut running = state
-        .running
-        .lock()
-        .map_err(|_| "安装任务状态锁定失败".to_string())?;
+    spawn_installer_task(
+        app,
+        state,
+        run_openclaw_setup,
+        "OpenClaw 已准备完成，正在等待 Gateway 就绪。",
+    )
+}
 
-    if *running {
-        return Err("安装任务已经在运行中".to_string());
-    }
-
-    *running = true;
-    drop(running);
-
-    let app_handle = app.clone();
-    let running_state = state.running.clone();
-
-    std::thread::spawn(move || {
-        let result = run_openclaw_setup(&app_handle);
-
-        if let Ok(mut running) = running_state.lock() {
-            *running = false;
-        }
-
-        match result {
-            Ok(_) => emit_install_event(
-                app_handle,
-                "complete",
-                "success",
-                "OpenClaw 已准备完成，正在等待 Gateway 就绪。",
-                true,
-                true,
-            ),
-            Err(error) => emit_install_event(
-                app_handle,
-                "complete",
-                "error",
-                &error,
-                true,
-                false,
-            ),
-        }
-    });
-
-    Ok(())
+#[tauri::command]
+pub fn start_openclaw_gateway(
+    app: AppHandle,
+    state: State<'_, OpenClawInstallerState>,
+) -> Result<(), String> {
+    spawn_installer_task(
+        app,
+        state,
+        run_gateway_start_only,
+        "Gateway 启动命令已发出，正在等待监听端口就绪。",
+    )
 }
 
 fn run_openclaw_setup(app: &AppHandle) -> Result<(), String> {
@@ -152,6 +128,27 @@ fn run_openclaw_setup(app: &AppHandle) -> Result<(), String> {
     }
 
     ensure_minimal_gateway_config(app, &command_path)?;
+
+    start_gateway_background(app, &command_path)?;
+
+    Ok(())
+}
+
+fn run_gateway_start_only(app: &AppHandle) -> Result<(), String> {
+    emit_install_event(
+        app.clone(),
+        "prepare",
+        "info",
+        "开始启动 Gateway。",
+        false,
+        false,
+    );
+
+    let command_path = crate::openclaw_status::resolve_openclaw_command();
+
+    if !crate::openclaw_status::command_exists(&command_path) {
+        return Err("未检测到 openclaw 命令，无法启动 Gateway。".to_string());
+    }
 
     start_gateway_background(app, &command_path)?;
 
@@ -390,6 +387,58 @@ fn emit_install_event(
             success,
         },
     );
+}
+
+fn spawn_installer_task(
+    app: AppHandle,
+    state: State<'_, OpenClawInstallerState>,
+    task: fn(&AppHandle) -> Result<(), String>,
+    success_message: &str,
+) -> Result<(), String> {
+    let mut running = state
+        .running
+        .lock()
+        .map_err(|_| "安装任务状态锁定失败".to_string())?;
+
+    if *running {
+        return Err("安装任务已经在运行中".to_string());
+    }
+
+    *running = true;
+    drop(running);
+
+    let app_handle = app.clone();
+    let running_state = state.running.clone();
+    let success_message = success_message.to_string();
+
+    std::thread::spawn(move || {
+        let result = task(&app_handle);
+
+        if let Ok(mut running) = running_state.lock() {
+            *running = false;
+        }
+
+        match result {
+            Ok(_) => emit_install_event(
+                app_handle,
+                "complete",
+                "success",
+                &success_message,
+                true,
+                true,
+            ),
+            Err(error) => emit_install_event(
+                app_handle,
+                "complete",
+                "error",
+                &error,
+                true,
+                false,
+            ),
+        }
+    });
+
+    Ok(())
 }
 
 fn generate_gateway_token() -> String {

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reverse Engineering"
+  short_description: "Analyze binaries and map behavior safely."
+  default_prompt: "Perform static-first reverse engineering on the target binary, document findings, and avoid executing unknown code unsafely."

@@ -13,6 +13,10 @@ export async function startOpenClawSetup() {
   return invoke("start_openclaw_setup");
 }
 
+export async function startOpenClawGateway() {
+  return invoke("start_openclaw_gateway");
+}
+
 export async function listenOpenClawInstallLogs(
   callback: (event: OpenClawInstallLogEvent) => void,
 ) {
