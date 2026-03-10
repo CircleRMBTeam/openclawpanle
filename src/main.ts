@@ -1,8 +1,8 @@
-import "./styles.css";
-import { renderNodeEnvironment } from "./features/node-environment";
+import "./styles/index.css";
+import { mountApp } from "./app/mount-app";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (app) {
-  void renderNodeEnvironment(app);
+  mountApp(app);
 }
